@@ -132,8 +132,6 @@
 		vec3 dif = vec3(0.0), spec = vec3(0.0);
 	#ifndef SPECIAL_SKY
 		bool lit = s.lm.y > 0.02 && sunC.g > 1e-4; // caves never pay for shadows
-		float cl = lit ? cloudShadow(world, ld) : 1.0;
-		vec3 sun = sunC*cl;
 		float sss = 0.0; vec3 sh = vec3(0.0);
 		if (lit && (gdl > 0.0 || foliage)) sh = shadowFull(pl, s.mat == M_PLANT ? vec3(0.0, 1.0, 0.0) : s.ng, sat(gdl), foliage, skyl, sss);
 		#ifdef CONTACT_SHADOWS
@@ -147,6 +145,7 @@
 			sh *= 1.0-occ*0.85;
 		}
 		#endif
+		vec3 sun = sunC*(sh.r+sh.g+sh.b+sss > 0.0 ? cloudShadow(world, ld) : 1.0);
 		if (foliage){
 			float cs = dot(dir, ld);
 			float wrap = s.mat == M_PLANT ? 0.55+0.45*sat(ld.y*1.5) : sat(ndl*0.75+0.25);

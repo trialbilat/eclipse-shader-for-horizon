@@ -8,7 +8,7 @@
 
 // ---- Sun & shadows
 const int   shadowMapResolution = 2048; //[1024 1536 2048 3072 4096]
-const float shadowDistance      = 112.0; //[64.0 80.0 96.0 112.0 128.0 144.0 160.0 192.0 224.0 256.0]
+const float shadowDistance      = 96.0; //[64.0 80.0 96.0 112.0 128.0 144.0 160.0 192.0 224.0 256.0]
 const float sunPathRotation     = -32.0; //[-50.0 -45.0 -40.0 -35.0 -32.0 -28.0 -20.0 -10.0 0.0 10.0 20.0 30.0 40.0]
 #define SHADOW_SAMPLES 4 //[3 4 6 8 12 16]
 #define SOFT_SHADOWS
@@ -66,7 +66,7 @@ const float sunPathRotation     = -32.0; //[-50.0 -45.0 -40.0 -35.0 -32.0 -28.0 
 // ---- constants
 const float shadowIntervalSize = 2.0;
 const float shadowDistanceRenderMul = 1.0;
-const float entityShadowDistanceMul = 0.35;
+const float entityShadowDistanceMul = 0.33;
 const bool  shadowHardwareFiltering1 = true;
 const bool  shadowtex0Nearest = true;
 const bool  shadowcolor0Nearest = true;

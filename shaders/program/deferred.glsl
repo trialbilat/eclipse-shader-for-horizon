@@ -16,11 +16,22 @@
 		if (d >= 1.0 || d < 0.56){ o = vec4(0.0, 0.0, 0.0, 1.0); return; } // sky and first-person hand
 		vec2 u0 = (vec2(px)+0.5)/(viewSize*RS);
 		vec3 P = uvToView(u0, d); float dist = length(P); vec3 V = -P/dist;
+		// last frame's result, if the same surface was visible there
+		vec3 pl = viewToPlayer(P); vec2 pu = reproject(pl); vec4 h = vec4(0.0); float ok = 0.0;
+		if (all(lessThan(abs(pu-0.5), vec2(0.5)))){
+			float pd = texelFetch(colortex4, ivec2(pu*viewSize), 0).a, ed = length(pl+cameraPosition-previousCameraPosition);
+			ok = smoothstep(0.10, 0.03, abs(pd-ed)/ed)*step(0.01, pd); h = textureLod(colortex6, pu*RS, 0.0);
+			if (any(isnan(h)) || (h.a <= 0.0 && h.r <= 0.0)) ok = 0.0;
+		}
+	#ifdef TAA
+		ivec2 ck = ivec2(gl_FragCoord.xy)>>3; // settled areas refresh every other frame, in 8x8 tiles
+		if (ok > 0.99 && frameCounter > 12 && ((ck.x+ck.y+frameCounter)&1) == 1){ o = h; return; }
+	#endif
 		vec4 a = texelFetch(colortex1, px, 0);
 		vec3 Nw = octDec(unpack2(a.z)); vec3 N = dirToView(Nw);
 		bool plant = floor(unpack2(a.y).y*255.0+0.5) == 1.0;
 		P += N*(0.004+dist*0.0012);
-		vec2 xi = bn2(); vec2 prevOff = reproject(viewToPlayer(uvToView(u0, d)))-u0;
+		vec2 xi = bn2(); vec2 prevOff = pu-u0;
 		float R = 2.6; // world radius in blocks
 		float ru = R*gbufferProjection[1].y*0.5/max(-P.z, 0.2); ru = min(ru, 0.24);
 		float pxl = 1.5/viewHeight;
@@ -60,14 +71,7 @@
 		vis = sat(vis/float(SL)); gi *= 0.85/float(SL);
 		if (plant) vis = mix(vis, 1.0, 0.45);
 		o = vec4(gi, vis);
-		// temporal accumulation with depth rejection
-		vec3 pl = viewToPlayer(uvToView(u0, d)); vec2 pu = reproject(pl);
-		if (all(lessThan(abs(pu-0.5), vec2(0.5)))){
-			float pd = texelFetch(colortex4, ivec2(pu*viewSize), 0).a, ed = length(pl+cameraPosition-previousCameraPosition);
-			float ok = smoothstep(0.10, 0.03, abs(pd-ed)/ed)*step(0.01, pd);
-			vec4 h = textureLod(colortex6, pu*RS, 0.0);
-			if (h.a > 0.0 || h.r > 0.0) o = mix(o, h, 0.90*ok);
-		}
+		o = mix(o, h, (frameCounter > 12 ? 0.86 : 0.90)*ok);
 		o = any(isnan(o)) || any(isinf(o)) ? vec4(0.0, 0.0, 0.0, 1.0) : max(o, vec4(0.0));
 	}
 #endif

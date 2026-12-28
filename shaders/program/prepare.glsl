@@ -65,16 +65,16 @@
 			o = vec4(p.x == 1 ? a : p.x == 2 ? x : p.x == 3 ? y : z, 1.0); return;
 		}
 		bool upper = p.y >= 256;
-		int slot = (p.y&255)>>4; // each frame redraws one band, 1/16 of the map; whole bands keep GPU threads coherent
+		int slot = (p.y&255)>>3; // each frame redraws one band, 1/32 of the map; whole bands keep GPU threads coherent
 		bool fresh = frameCounter < 8;
-		if (!fresh && slot != (frameCounter*7&15)){ o = texelFetch(colortex5, p, 0); return; }
+		if (!fresh && slot != (frameCounter*13&31)){ o = texelFetch(colortex5, p, 0); return; }
 		vec3 d = skyUvInv(vec2(p.x, p.y&255)+0.5);
 	#ifdef SPECIAL_SKY
 		o = vec4(specialSky(d), 1.0);
 	#else
 		if (!upper){ o = vec4(skyRadiance(d, sd), 1.0); return; }
 		vec3 c = texelFetch(colortex5, p-ivec2(0, 256), 0).rgb, h = texelFetch(colortex5, p, 0).rgb;
-		float dt = bn(), nw = any(isnan(h)) ? 1.0 : fresh ? 1.0/float(max(frameCounter, 1)) : 0.30; // jittered steps, averaged over refreshes
+		float dt = bn(), nw = any(isnan(h)) ? 1.0 : fresh ? 1.0/float(max(frameCounter, 1)) : 0.40; // jittered steps, averaged over refreshes
 		#ifdef AURORA
 			float an = auroraNight(sd); if (an > 0.0) c += aurora(d, dt, 16)*an*AURORA_STRENGTH*AURORA_E;
 		#endif

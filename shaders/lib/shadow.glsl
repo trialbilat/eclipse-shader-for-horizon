@@ -51,7 +51,7 @@ vec3 shadowFull(vec3 player, vec3 n, float ndl, bool foliage, float skyl, out fl
 			if (d > 0.02){ sum += min(d, 40.0); cnt += 1.0; }
 		}
 		if (cnt > 0.0) pen = clamp(sum/cnt*0.026, 0.018, 0.9);
-		else open = !foliage; // nothing nearby blocks the sun: one filtered tap settles it
+		else open = true; // nothing nearby blocks the sun: one filtered tap settles it
 	}
 #endif
 	float vis = 0.0;
@@ -64,7 +64,8 @@ vec3 shadowFull(vec3 player, vec3 n, float ndl, bool foliage, float skyl, out fl
 		}
 		vis /= float(SHADOW_SAMPLES);
 	}
-	if (foliage){ // light bleeding through leaves and grass blades
+	if (foliage && vis > 0.87) sss = vis; // already brighter than anything that could bleed through
+	else if (foliage){ // light bleeding through leaves and grass blades
 		float a = 0.0;
 		for (int i = 0; i < 3; i++){
 			vec2 q = s.xy + vogel(i, 3, rot)*0.32*unit*2.0;
@@ -73,7 +74,7 @@ vec3 shadowFull(vec3 player, vec3 n, float ndl, bool foliage, float skyl, out fl
 		sss = max(vis, a*0.29);
 	}
 	vec3 col = vec3(vis);
-	if (vis > 0.0 || sss > 0.0){
+	if (!open && (vis > 0.0 || sss > 0.0)){ // glass and water would have shown up as blockers
 		vec2 q = s.xy + vogel(1, 4, rot)*0.05*unit*2.0;
 		vec2 uv = q/shadowBend(q)*0.5+0.5;
 		float z0 = textureLod(shadowtex0, uv, 0.0).r;

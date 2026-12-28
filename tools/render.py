@@ -161,7 +161,7 @@ class Renderer:
     def load(s,pack):
         s.pack=pack; s.fbos={}; W,H=s.W,s.H
         s.seq={k:[f'{k}{i or ""}' for i in range(30) if pack.has(f'{k}{i or ""}')] for k in ('prepare','deferred','composite')}
-        gb=['shadow','shadow_solid','gbuffers_terrain','gbuffers_water','gbuffers_entities','gbuffers_weather','gbuffers_hand','gbuffers_block','gbuffers_textured_lit','gbuffers_basic','gbuffers_skybasic','gbuffers_skytextured','gbuffers_clouds','gbuffers_beaconbeam','gbuffers_armor_glint','gbuffers_spidereyes','gbuffers_hand_water','gbuffers_damagedblock','gbuffers_entities_translucent','gbuffers_block_translucent','gbuffers_lightning','gbuffers_particles_translucent','gbuffers_entities_glowing','gbuffers_line']
+        gb=['shadow','shadow_solid','gbuffers_terrain','gbuffers_terrain_solid','gbuffers_water','gbuffers_entities','gbuffers_weather','gbuffers_hand','gbuffers_block','gbuffers_textured_lit','gbuffers_basic','gbuffers_skybasic','gbuffers_skytextured','gbuffers_clouds','gbuffers_beaconbeam','gbuffers_armor_glint','gbuffers_spidereyes','gbuffers_hand_water','gbuffers_damagedblock','gbuffers_entities_translucent','gbuffers_block_translucent','gbuffers_lightning','gbuffers_particles_translucent','gbuffers_entities_glowing','gbuffers_line']
         for n in gb+sum(s.seq.values(),[])+['final']: pack.get(n)
         c=pack.consts; s.sz={}; s.ct={}
         for i in range(16):
@@ -302,7 +302,8 @@ class Renderer:
         for n in s.seq['prepare']: s.quadpass(n,'prepare'); T(n)
         for d in s.dep: glBindFramebuffer(GL_FRAMEBUFFER,s.fbo([],d)); glClear(GL_DEPTH_BUFFER_BIT)
         s.mats(s.pr,mvt); glEnable(GL_DEPTH_TEST); glEnable(GL_CULL_FACE); glCullFace(GL_BACK); glDisable(GL_BLEND)
-        if s.gb('gbuffers_terrain'): s.draw(0,vp,far)
+        if s.pack.has('gbuffers_terrain_solid'): s.gb('gbuffers_terrain_solid'); s.draw(0,vp,far,0); s.gb('gbuffers_terrain'); s.draw(0,vp,far,1)
+        elif s.gb('gbuffers_terrain'): s.draw(0,vp,far,0); s.draw(0,vp,far,1) # the game draws all full blocks before leaves and plants
         if opt.get('ents',1) and s.gb('gbuffers_entities'): glDisable(GL_CULL_FACE); s.draw(2)
         s.copydepth(2)
         if opt.get('hand'): s.hand(opt)

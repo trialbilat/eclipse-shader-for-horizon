@@ -26,9 +26,10 @@
 	#else
 		vec2 jt = taaJitter()*0.5*viewSize*RS; // jitter in low-res pixels
 		vec3 m1 = vec3(0.0), m2 = vec3(0.0), cur = vec3(0.0); float ws = 0.0, wm = 0.0, zmin = 1.0; ivec2 zp = c0;
+		vec2 e0 = vec2(c0)+0.5-jt-lp; vec3 wx = exp(sqr(vec3(e0.x)+vec3(-1.0, 0.0, 1.0))*-2.1), wy = exp(sqr(vec3(e0.y)+vec3(-1.0, 0.0, 1.0))*-2.1);
 		for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++){
 			ivec2 q = clamp(c0+ivec2(x, y), ivec2(0), mx); vec3 s = enc(texelFetch(colortex0, q, 0).rgb);
-			vec2 e = (vec2(q)+0.5-jt)-lp; float w = exp(-dot(e, e)*2.1);
+			float w = wx[x+1]*wy[y+1];
 			cur += s*w; ws += w; wm = max(wm, w); m1 += s; m2 += s*s;
 			if ((x == 0 || y == 0)){ float z = texelFetch(depthtex0, q, 0).r; if (z < zmin){ zmin = z; zp = q; } }
 		}

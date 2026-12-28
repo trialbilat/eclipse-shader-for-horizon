@@ -2,9 +2,9 @@
 #include "/lib/common.glsl"
 #include "/lib/ids.glsl"
 #ifdef VSH
-	out vec2 uv; out vec2 lm; out vec4 tint; out vec3 nrm; flat out float matId;
+	out vec2 uv; out vec2 lm; out vec4 tint; flat out vec3 nrm; flat out float matId;
 	#ifdef GB_TERRAIN
-		out vec4 tan4; flat out vec2 tileMid; flat out vec2 tileHalf; out vec3 wpos;
+		flat out vec4 tan4; flat out vec2 tileMid; flat out vec2 tileHalf; out vec3 wpos;
 		in vec4 mc_Entity; in vec4 mc_midTexCoord; in vec4 at_tangent;
 		#include "/lib/wave.glsl"
 	#endif
@@ -57,13 +57,13 @@
 	#endif
 	}
 #else
-	in vec2 uv; in vec2 lm; in vec4 tint; in vec3 nrm; flat in float matId;
+	in vec2 uv; in vec2 lm; in vec4 tint; flat in vec3 nrm; flat in float matId;
 	uniform sampler2D gtexture;
 	#ifndef GB_TERRAIN
 		uniform vec4 entityColor;
 	#endif
 	#ifdef GB_TERRAIN
-		in vec4 tan4; flat in vec2 tileMid; flat in vec2 tileHalf; in vec3 wpos;
+		flat in vec4 tan4; flat in vec2 tileMid; flat in vec2 tileHalf; in vec3 wpos;
 		uniform ivec2 atlasSize;
 		#ifdef RESOURCE_PACK_PBR
 			uniform sampler2D normals, specular;
@@ -85,14 +85,18 @@
 	#endif
 	void main(){
 	#if RENDER_SCALE < 100
-		if (any(greaterThan(gl_FragCoord.xy, viewSize*RS))) discard;
+		#ifdef GB_SOLID // no discard anywhere in this program, so the GPU rejects hidden pixels before shading them
+			if (any(greaterThan(gl_FragCoord.xy, viewSize*RS))){ g0 = g1 = vec4(0.0); return; }
+		#else
+			if (any(greaterThan(gl_FragCoord.xy, viewSize*RS))) discard;
+		#endif
 	#endif
 	#if defined GB_TERRAIN && defined PARALLAX && defined RESOURCE_PACK_PBR
 		vec2 tuv = uv, gx = dFdx(uv)*0.76*RS.x, gy = dFdy(uv)*0.76*RS.x; // same sharpening as the bias below
 		{ // march through the height map so pixels stand out of the block
-			float pd = length(wpos); vec3 N0 = normalize(nrm);
+			float pd = length(wpos); vec3 N0 = nrm;
 			if (pd < 24.0 && matId != M_PLANT && matId != M_LEAF && matId != M_LAVA && min(tileHalf.x, tileHalf.y)*float(atlasSize.x) > 1.0 && textureLod(normals, uv, 0.0).a < 0.995){
-				vec3 T0 = normalize(tan4.xyz), B0 = cross(T0, N0)*tan4.w, V0 = normalize(wpos-gbufferModelViewInverse[3].xyz);
+				vec3 T0 = tan4.xyz, B0 = cross(T0, N0)*tan4.w, V0 = normalize(wpos-gbufferModelViewInverse[3].xyz);
 				vec2 st = vec2(dot(V0, T0), dot(V0, B0))/max(-dot(V0, N0), 0.22)*tileHalf*2.0*0.20*smoothstep(24.0, 14.0, pd)*(0.60/16.0);
 				float z = 0.0;
 				for (int i = 0; i < 16; i++){
@@ -111,10 +115,12 @@
 		#endif
 		);
 	#endif
+	#ifndef GB_SOLID
 		if (c.a*(matId == M_ENTITY ? tint.a : 1.0) < 0.1) discard;
+	#endif
 		c.rgb *= tint.rgb;
 		float ao = 1.0;
-		vec3 n = normalize(nrm), ng = n;
+		vec3 n = nrm, ng = n; // one flat normal per face
 		float sm = 0.0; float id = matId;
 	#ifdef GB_TERRAIN
 		ao = tint.a; float vdist = length(wpos); vec2 lmo = lm;
@@ -136,7 +142,7 @@
 			bool maps = any(greaterThan(abs(nt.xy-0.498), vec2(0.012))) || nt.z < 0.995 || nt.a < 0.995 || sp.r+sp.g+sp.a > 0.0;
 			if (maps){
 			nt.xy = nt.xy*2.0-1.0; ao *= nt.z*nt.z*0.7+0.3;
-			vec3 T = normalize(tan4.xyz), B = cross(T, ng)*tan4.w;
+			vec3 T = tan4.xyz, B = cross(T, ng)*tan4.w;
 			n = normalize(T*nt.x + B*nt.y + ng*sqrt(max0(1.0-dot(nt.xy, nt.xy))));
 			if (sp.r > 0.0){ sm = sp.r*0.99; if (sp.g > 0.9) id = M_METAL; }
 			if (sp.a < 0.999 && id == M_DEFAULT && sp.a > 0.3) id = M_TORCH;
@@ -144,11 +150,11 @@
 		#endif
 		{
 		#ifdef GENERATED_NORMALS
-			if (id != M_PLANT && id != M_LAVA && vdist < 56.0){
+			if (id != M_PLANT && id != M_LAVA && vdist < 40.0){
 				vec2 e = 0.38/vec2(max(atlasSize, ivec2(1)));
 				vec2 g = vec2(hgt(vec2(e.x, 0.0))-hgt(vec2(-e.x, 0.0)), hgt(vec2(0.0, e.y))-hgt(vec2(0.0, -e.y)));
-				float k = NORMAL_STRENGTH*(id == M_LEAF ? 0.5 : id == M_METAL ? 0.35 : 1.9)*smoothstep(56.0, 20.0, vdist);
-				vec3 T = normalize(tan4.xyz), B = cross(T, ng)*tan4.w;
+				float k = NORMAL_STRENGTH*(id == M_LEAF ? 0.5 : id == M_METAL ? 0.35 : 1.9)*smoothstep(40.0, 18.0, vdist);
+				vec3 T = tan4.xyz, B = cross(T, ng)*tan4.w;
 				g = clamp(g*k, -0.85, 0.85);
 				n = normalize(ng - T*g.x - B*g.y);
 			}

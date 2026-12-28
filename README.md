@@ -73,13 +73,13 @@ The folder is `music-pack`. It contains no audio, only a list that points at fil
 
 | Profile | Render scale | For |
 |---|---|---|
-| Potato | 59% | laptops and old cards |
-| Low | 67% | entry-level cards |
+| Potato | 50% | laptops and old cards |
+| Low | 59% | entry-level cards |
 | **Medium** (default) | 67% | most gaming PCs |
 | High | 85% | stronger cards |
 | Ultra | 100% | top-end cards and screenshots |
 
-Still slow? Lower **Super Resolution** first, then **Shadow Resolution**.
+Still slow? Pick the **Low** profile first. If you would rather tune it yourself, lower **Super Resolution**, then **Shadow Distance**, then **Shadow Resolution**.
 
 ## Compatibility
 
@@ -89,4 +89,4 @@ Still slow? Lower **Super Resolution** first, then **Shadow Resolution**.
 
 ## Tools
 
-`tools` holds the Python scripts behind the project. `render.py` draws the test pictures, `hd.py`, `pvp.py` and `music.py` generate the three resource packs, `bake.py` makes the shader's lookup textures, and `build.py` makes the zips. `vanilla.py` and `compare.py` make the before and after pictures in `screenshots/compare`; the "before" side is a recreation of Minecraft's default look, not a screenshot of the game.
+`tools` holds the Python scripts behind the project. `render.py` draws the test pictures, `ab.py` times two versions of the shader against each other, `diff.py` compares their pictures, `hd.py`, `pvp.py` and `music.py` generate the three resource packs, `bake.py` makes the shader's lookup textures, and `build.py` makes the zips. `vanilla.py` and `compare.py` make the before and after pictures in `screenshots/compare`; the "before" side is a recreation of Minecraft's default look, not a screenshot of the game.

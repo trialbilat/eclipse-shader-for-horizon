@@ -89,4 +89,4 @@ Still slow? Lower **Super Resolution** first, then **Shadow Resolution**.
 
 ## Tools
 
-`tools` holds the Python scripts behind the project. `render.py` draws the test pictures, `hd.py`, `pvp.py` and `music.py` generate the three resource packs, `bake.py` makes the shader's lookup textures, and `build.py` makes the zips.
+`tools` holds the Python scripts behind the project. `render.py` draws the test pictures, `hd.py`, `pvp.py` and `music.py` generate the three resource packs, `bake.py` makes the shader's lookup textures, and `build.py` makes the zips. `vanilla.py` and `compare.py` make the before and after pictures in `screenshots/compare`; the "before" side is a recreation of Minecraft's default look, not a screenshot of the game.

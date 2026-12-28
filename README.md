@@ -89,4 +89,4 @@ Still slow? Pick the **Low** profile first. If you would rather tune it yourself
 
 ## Tools
 
-`tools` holds the Python scripts behind the project. `render.py` draws the test pictures, `ab.py` times two versions of the shader against each other, `diff.py` compares their pictures, `hd.py`, `pvp.py` and `music.py` generate the three resource packs, `bake.py` makes the shader's lookup textures, and `build.py` makes the zips. `vanilla.py` and `compare.py` make the before and after pictures in `screenshots/compare`; the "before" side is a recreation of Minecraft's default look, not a screenshot of the game.
+`tools` holds the Python scripts behind the project. `render.py` draws the test pictures, `ab.py` times two versions of the shader against each other, `diff.py` compares their pictures, `hd.py`, `pvp.py` and `music.py` generate the three resource packs, `bake.py` makes the shader's lookup textures, and `build.py` makes the zips, and `icon.py` draws `icon.png`. `vanilla.py` and `compare.py` make the before and after pictures in `screenshots/compare`; the "before" side is a recreation of Minecraft's default look, not a screenshot of the game.
